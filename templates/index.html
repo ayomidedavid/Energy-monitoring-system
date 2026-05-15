@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyAI | Energy Overview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                EnergyAI
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="view-dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </li>
+                <li class="nav-item" data-target="view-analytics">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Analytics
+                </li>
+                <li class="nav-item" data-target="view-upload">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Upload Data
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- DASHBOARD VIEW -->
+            <section id="view-dashboard" class="view-section active">
+                <header class="header">
+                    <div>
+                        <h1>Energy Overview</h1>
+                        <p class="subtitle">Monitoring real-time consumption and predictions</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-outline">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Export CSV
+                        </button>
+                        <button class="btn btn-primary" id="btn-sync-dashboard">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            Sync Data
+                        </button>
+                        <button class="theme-toggle" id="theme-toggle" title="Toggle Light/Dark Mode">🌙</button>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <!-- Electricity -->
+                    <div class="stat-card">
+                        <div class="stat-icon icon-yellow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Electricity</div>
+                            <div class="stat-value" id="stat-elec">-- W</div>
+                            <div class="stat-trend trend-up">+2.4% vs last hour</div>
+                        </div>
+                    </div>
+                    <!-- Gas -->
+                    <div class="stat-card">
+                        <div class="stat-icon icon-red">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-5 6.47-5 11a5 5 0 0 0 10 0c0-4.53-5-11-5-11z"></path></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Gas Usage</div>
+                            <div class="stat-value" id="stat-gas">-- G</div>
+                            <div class="stat-trend trend-neutral">Stable</div>
+                        </div>
+                    </div>
+                    <!-- Water -->
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Water</div>
+                            <div class="stat-value" id="stat-water">-- V</div>
+                            <div class="stat-trend trend-down">-1.2% vs last hour</div>
+                        </div>
+                    </div>
+                    <!-- Cost -->
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Estimated Cost</div>
+                            <div class="stat-value" id="stat-cost">$ --</div>
+                            <div class="stat-trend trend-neutral">Based on $0.15/kWh</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2>Consumption vs. Prediction</h2>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALYTICS VIEW -->
+            <section id="view-analytics" class="view-section" style="display: none;">
+                <header class="header">
+                    <div>
+                        <h1>AI Analytics</h1>
+                        <p class="subtitle">Insightful performance metrics and trends</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-outline">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Export CSV
+                        </button>
+                        <button class="btn btn-outline" id="btn-skip-playback" style="display: none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                            Skip Playback
+                        </button>
+                        <button class="btn btn-primary" id="btn-sync-analytics">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            Sync Data
+                        </button>
+                    </div>
+                </header>
+                <div class="analytics-grid">
+                    <div class="stat-card" style="flex-direction: column; gap: 1.5rem; align-items: stretch;">
+                        <h2 style="font-size: 1.1rem;">Model Performance</h2>
+                        <div class="metric-row">
+                            <span>Mean Absolute Error (MAE)</span>
+                            <span class="metric-val" id="metric-mae">--</span>
+                        </div>
+                        <div class="metric-row">
+                            <span>Root Mean Squared Error (RMSE)</span>
+                            <span class="metric-val" id="metric-rmse">--</span>
+                        </div>
+                        <div class="metric-row">
+                            <span>R² Score (Accuracy)</span>
+                            <span class="metric-val" id="metric-r2">--</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+                        <h2 style="font-size: 1.1rem;">AI Insights</h2>
+                        <div id="insights-container">
+                            <div class="insight-item">Uploading data to generate insights...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- UPLOAD VIEW -->
+            <section id="view-upload" class="view-section" style="display: none;">
+                <header class="header">
+                    <div>
+                        <h1>Data Management</h1>
+                        <p class="subtitle">Upload history for AI analysis and training</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-outline">Export CSV</button>
+                        <button class="btn btn-primary">Sync Data</button>
+                    </div>
+                </header>
+                <div class="upload-container">
+                    <div class="upload-card">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2" style="margin-bottom: 1rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <h2 style="margin-bottom: 0.5rem;">Upload Energy Data</h2>
+                        <p class="subtitle" style="margin-bottom: 1.5rem;">Drag and drop your CSV file here, or click to browse</p>
+                        <input type="file" id="file-input" accept=".csv" style="display: none;">
+                        <button class="btn btn-outline" id="btn-select-file">Select File</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=9"></script>
+</body>
+</html>
